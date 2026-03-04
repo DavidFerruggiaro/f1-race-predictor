@@ -7,6 +7,8 @@ import pandas as pd
 import joblib
 import streamlit as st
 
+from f1_feature_engineering_advanced import apply_cold_start_defaults, normalize_team_names
+
 # ─────────────────────────────────────────────
 #  Page config — must be first Streamlit call
 # ─────────────────────────────────────────────
@@ -94,6 +96,23 @@ st.markdown("""
       width: 1px;
       background: #2a2a3a;
       align-self: stretch;
+  }
+
+  /* ── Pre-season info banner ── */
+  .preseason-note {
+      background: #111118;
+      border-left: 3px solid #c8a832;
+      border-radius: 0 8px 8px 0;
+      padding: 0.75rem 1.2rem;
+      margin-bottom: 1.5rem;
+      font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+      font-size: 0.78rem;
+      line-height: 1.55;
+      color: #9999aa;
+  }
+  .preseason-note strong {
+      color: #c8a832;
+      font-weight: 600;
   }
 
   /* ── Section headers ── */
@@ -340,8 +359,11 @@ TEAM_COLORS = {
     "Alpine":             "#FF87BC",
     "Williams":           "#64C4FF",
     "Haas":               "#B6BABD",
-    "RB":                 "#6692FF",
-    "Kick Sauber":        "#52E252",
+    "Racing Bulls":       "#6692FF",  # renamed from RB
+    "RB":                 "#6692FF",  # legacy
+    "Audi":               "#2D826D",  # renamed from Kick Sauber
+    "Kick Sauber":        "#52E252",  # legacy
+    "Cadillac":           "#CFB023",  # new 11th team
 }
 
 
@@ -437,6 +459,12 @@ def predict_all_drivers(df: pd.DataFrame, round_no: int, year: int, models):
         if col in snap.columns:
             snap[col] = val
 
+    # Set regulation era flags based on prediction year
+    if "era_post_2022" in snap.columns:
+        snap["era_post_2022"] = 1 if year >= 2022 else 0
+    if "era_post_2026" in snap.columns:
+        snap["era_post_2026"] = 1 if year >= 2026 else 0
+
     # Recompute interaction terms if present
     if "drv_points_mean_5_x_post22" in snap.columns:
         snap["drv_points_mean_5_x_post22"] = (
@@ -446,13 +474,23 @@ def predict_all_drivers(df: pd.DataFrame, round_no: int, year: int, models):
         snap["team_points_mean_5_x_post22"] = (
             snap.get("team_points_mean_5", 0) * snap.get("era_post_2022", 1)
         )
+    if "drv_points_mean_5_x_post26" in snap.columns:
+        snap["drv_points_mean_5_x_post26"] = (
+            snap.get("drv_points_mean_5", 0) * snap.get("era_post_2026", 0)
+        )
+    if "team_points_mean_5_x_post26" in snap.columns:
+        snap["team_points_mean_5_x_post26"] = (
+            snap.get("team_points_mean_5", 0) * snap.get("era_post_2026", 0)
+        )
 
+    # Cold-start defaults for rookies/new teams before final fillna
+    snap = apply_cold_start_defaults(snap)
     X = snap[feat_cols].infer_objects(copy=False).fillna(0.0).to_numpy(dtype=float)
 
     p_win = win_clf.predict_proba(X)[:, 1] if hasattr(win_clf, "predict_proba") else win_clf.predict(X)
     p_pod = pod_clf.predict_proba(X)[:, 1] if hasattr(pod_clf, "predict_proba") else pod_clf.predict(X)
     p_t10 = t10_clf.predict_proba(X)[:, 1] if hasattr(t10_clf, "predict_proba") else t10_clf.predict(X)
-    exp_pos = np.clip(pos_reg.predict(X), 1.0, 20.0)
+    exp_pos = np.clip(pos_reg.predict(X), 1.0, 22.0)
 
     out = snap[["FullName", "TeamName"]].copy()
     out["win_prob"]           = p_win
@@ -562,40 +600,6 @@ def render_leaderboard(preds: pd.DataFrame, highlight_driver=None) -> str:
 #  App layout
 # ─────────────────────────────────────────────
 def main():
-    # ── Hero ─────────────────────────────────
-    st.markdown("""
-    <div class="hero">
-      <div class="hero-title">F1 <span>Race Predictor</span></div>
-      <div class="hero-subtitle">Machine learning predictions powered by historical race data · 2019–2025</div>
-      <div class="stats-bar">
-        <div class="stat-chip">
-          <div class="stat-value">97.5%</div>
-          <div class="stat-label">Win Prediction Accuracy</div>
-        </div>
-        <div class="stat-divider"></div>
-        <div class="stat-chip">
-          <div class="stat-value">38</div>
-          <div class="stat-label">Engineered Features</div>
-        </div>
-        <div class="stat-divider"></div>
-        <div class="stat-chip">
-          <div class="stat-value">4</div>
-          <div class="stat-label">ML Models</div>
-        </div>
-        <div class="stat-divider"></div>
-        <div class="stat-chip">
-          <div class="stat-value">3,032</div>
-          <div class="stat-label">Training Samples</div>
-        </div>
-        <div class="stat-divider"></div>
-        <div class="stat-chip">
-          <div class="stat-value">2019–2025</div>
-          <div class="stat-label">Season Coverage</div>
-        </div>
-      </div>
-    </div>
-    """, unsafe_allow_html=True)
-
     # ── Load data & models ────────────────────
     with st.spinner("Loading models and feature data…"):
         try:
@@ -605,10 +609,59 @@ def main():
             st.error(f"Could not load required file: {e}")
             st.stop()
 
-    year = 2025
+    # Detect latest year and round from data (no hardcoding)
+    available_years = sorted(df["Year"].dropna().unique().astype(int).tolist())
+    year = available_years[-1]
     year_df = df[df["Year"] == year]
+    max_round_in_data = int(year_df["Round"].max()) if not year_df.empty else 1
+    min_year = available_years[0] if available_years else 2019
     drivers_in_year = sorted(year_df["FullName"].dropna().unique().tolist())
     drivers_in_year = [d for d in drivers_in_year if not d.startswith("Source")]
+    n_samples = len(df)
+    n_features = len(get_feature_cols(df))
+
+    # ── Hero (dynamic stats from loaded data) ──
+    st.markdown(f"""
+    <div class="hero">
+      <div class="hero-title">F1 <span>Race Predictor</span></div>
+      <div class="hero-subtitle">Machine learning predictions powered by historical race data</div>
+      <div class="stats-bar">
+        <div class="stat-chip">
+          <div class="stat-value">97.5%</div>
+          <div class="stat-label">Win Prediction Accuracy</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-chip">
+          <div class="stat-value">{n_features}</div>
+          <div class="stat-label">Engineered Features</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-chip">
+          <div class="stat-value">4</div>
+          <div class="stat-label">ML Models</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-chip">
+          <div class="stat-value">{n_samples:,}</div>
+          <div class="stat-label">Training Samples</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-chip">
+          <div class="stat-value">{min_year}–{year}</div>
+          <div class="stat-label">Season Coverage</div>
+        </div>
+      </div>
+    </div>
+    """, unsafe_allow_html=True)
+
+    # ── Pre-season testing caveat ─────────────
+    st.markdown("""
+    <div class="preseason-note">
+      <strong>⚡ 2026 pre-season note:</strong> Ferrari and Mercedes showed stronger pace in
+      Bahrain testing than 2019–2025 race data reflects. Predictions are based on historical
+      race results only — testing performance is not yet incorporated.
+    </div>
+    """, unsafe_allow_html=True)
 
     # ── Controls ─────────────────────────────
     st.markdown('<div class="section-header">Configure Prediction</div>', unsafe_allow_html=True)
@@ -623,10 +676,11 @@ def main():
         )
 
     with col_rnd:
+        round_options = list(range(1, max_round_in_data + 1))
         selected_round = st.selectbox(
             "Round",
-            options=list(range(1, 25)),
-            index=18,
+            options=round_options,
+            index=max(0, len(round_options) - 1),  # default to latest round
             format_func=lambda x: f"Round {x}",
         )
 

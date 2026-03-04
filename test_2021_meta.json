@@ -1,0 +1,21 @@
+{
+  "meta": [
+    {
+      "year": 2021,
+      "rounds_found": 2,
+      "entries": 44,
+      "failures": [],
+      "synthetic_rounds": []
+    }
+  ],
+  "validation": {
+    "2021": {
+      "races": 2,
+      "entries": 44,
+      "avg_drivers_per_race": 22.0,
+      "dnfs": 5,
+      "wins": 4,
+      "podiums": 8
+    }
+  }
+}

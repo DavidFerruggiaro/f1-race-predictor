@@ -1,0 +1,51 @@
+{
+  "meta": [
+    {
+      "year": 2021,
+      "rounds_found": 22,
+      "entries": 483,
+      "failures": [],
+      "synthetic_rounds": []
+    },
+    {
+      "year": 2022,
+      "rounds_found": 22,
+      "entries": 484,
+      "failures": [],
+      "synthetic_rounds": []
+    },
+    {
+      "year": 2023,
+      "rounds_found": 22,
+      "entries": 484,
+      "failures": [],
+      "synthetic_rounds": []
+    }
+  ],
+  "validation": {
+    "2021": {
+      "races": 22,
+      "entries": 483,
+      "avg_drivers_per_race": 21.95,
+      "dnfs": 41,
+      "wins": 43,
+      "podiums": 88
+    },
+    "2022": {
+      "races": 22,
+      "entries": 484,
+      "avg_drivers_per_race": 22.0,
+      "dnfs": 59,
+      "wins": 44,
+      "podiums": 89
+    },
+    "2023": {
+      "races": 22,
+      "entries": 484,
+      "avg_drivers_per_race": 22.0,
+      "dnfs": 43,
+      "wins": 44,
+      "podiums": 88
+    }
+  }
+}

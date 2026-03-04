@@ -1,0 +1,72 @@
+{
+  "meta": [
+    {
+      "year": 2025,
+      "rounds_found": 14,
+      "entries": 294,
+      "failures": [
+        [
+          15,
+          "Dutch Grand Prix",
+          "no-classification-table"
+        ],
+        [
+          16,
+          "Italian Grand Prix",
+          "no-classification-table"
+        ],
+        [
+          17,
+          "Azerbaijan Grand Prix",
+          "no-classification-table"
+        ],
+        [
+          18,
+          "Singapore Grand Prix",
+          "no-classification-table"
+        ],
+        [
+          19,
+          "United States Grand Prix",
+          "no-classification-table"
+        ],
+        [
+          20,
+          "Mexico City Grand Prix",
+          "no-classification-table"
+        ],
+        [
+          21,
+          "S\u00e3o Paulo Grand Prix",
+          "no-classification-table"
+        ],
+        [
+          22,
+          "Las Vegas Grand Prix",
+          "no-classification-table"
+        ],
+        [
+          23,
+          "Qatar Grand Prix",
+          "no-classification-table"
+        ],
+        [
+          24,
+          "Abu Dhabi Grand Prix",
+          "no-classification-table"
+        ]
+      ],
+      "synthetic_rounds": []
+    }
+  ],
+  "validation": {
+    "2025": {
+      "races": 14,
+      "entries": 294,
+      "avg_drivers_per_race": 21.0,
+      "dnfs": 31,
+      "wins": 15,
+      "podiums": 43
+    }
+  }
+}

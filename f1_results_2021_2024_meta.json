@@ -1,0 +1,84 @@
+{
+  "meta": [
+    {
+      "year": 2021,
+      "rounds_found": 21,
+      "entries": 461,
+      "failures": [
+        [
+          19,
+          "S\u00e3o Paulo Grand Prix",
+          "no-classification-table"
+        ]
+      ],
+      "synthetic_rounds": []
+    },
+    {
+      "year": 2022,
+      "rounds_found": 21,
+      "entries": 462,
+      "failures": [
+        [
+          21,
+          "S\u00e3o Paulo Grand Prix",
+          "no-classification-table"
+        ]
+      ],
+      "synthetic_rounds": []
+    },
+    {
+      "year": 2023,
+      "rounds_found": 21,
+      "entries": 462,
+      "failures": [
+        [
+          20,
+          "S\u00e3o Paulo Grand Prix",
+          "no-classification-table"
+        ]
+      ],
+      "synthetic_rounds": []
+    },
+    {
+      "year": 2024,
+      "rounds_found": 24,
+      "entries": 527,
+      "failures": [],
+      "synthetic_rounds": []
+    }
+  ],
+  "validation": {
+    "2021": {
+      "races": 21,
+      "entries": 461,
+      "avg_drivers_per_race": 21.95,
+      "dnfs": 41,
+      "wins": 41,
+      "podiums": 84
+    },
+    "2022": {
+      "races": 21,
+      "entries": 462,
+      "avg_drivers_per_race": 22.0,
+      "dnfs": 58,
+      "wins": 42,
+      "podiums": 85
+    },
+    "2023": {
+      "races": 21,
+      "entries": 462,
+      "avg_drivers_per_race": 22.0,
+      "dnfs": 43,
+      "wins": 42,
+      "podiums": 84
+    },
+    "2024": {
+      "races": 24,
+      "entries": 527,
+      "avg_drivers_per_race": 21.96,
+      "dnfs": 36,
+      "wins": 48,
+      "podiums": 96
+    }
+  }
+}
